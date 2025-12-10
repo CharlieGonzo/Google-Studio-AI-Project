@@ -1,0 +1,7 @@
+{
+  "name": "Gemini FireChat",
+  "description": "A secure, persistent chat application powered by Google Gemini and Firebase. Features real-time data storage, authentication, and markdown rendering.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}

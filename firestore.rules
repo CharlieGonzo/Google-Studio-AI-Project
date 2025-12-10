@@ -1,0 +1,35 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper function to check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to check if the user is accessing their own data
+    // Used when the document ID is the User ID (e.g., users collection)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Rules for the 'users' collection
+    // Documents are keyed by the user's UID
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // Rules for the 'sessions' collection
+    match /sessions/{sessionId} {
+      // Allow reading existing documents if the userId field matches the authenticated user's UID
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      
+      // Allow creating new documents if the userId field in the incoming data matches the authenticated user's UID
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      
+      // Allow updating or deleting if the user owns the existing document
+      allow update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+  }
+}
